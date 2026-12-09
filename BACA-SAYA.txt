@@ -1,0 +1,39 @@
+SIM-PKL SMK - Aplikasi Lengkap (HTML + PHP + MySQL)
+Peran: Siswa, Admin/Guru Pembimbing, Alumni
+
+LANGKAH 1 - DATABASE
+1. Nyalakan Apache dan MySQL di XAMPP Control Panel (keduanya harus hijau).
+2. Buka http://localhost/phpmyadmin > tab "Import" (tanpa memilih database).
+3. Pilih file  database\monitoring_pkl_lengkap.sql  > klik Import.
+   Hasilnya: database "monitoring_pkl" berisi 7 tabel, relasi, dan data contoh.
+
+LANGKAH 2 - APLIKASI
+1. Salin folder "pkl" ini ke  C:\xampp\htdocs\
+2. Buka  http://localhost/pkl/login.html
+   (JANGAN klik dua kali file HTML-nya, karena PHP butuh Apache.)
+
+PENGATURAN DATABASE
+Jika nama database, port MySQL (mis. 3307), user, atau password berbeda, ubah di config\koneksi.php.
+
+LOGIN (pakai EMAIL; password semua akun contoh: password123)
+- siswa      : andi@siswa.smk.sch.id        -> dashboard-siswa.html
+- guru_admin : hendra@smk.sch.id            -> dashboard-guru.html
+- alumni     : rizky@alumni.smk.sch.id      -> dashboard-alumni.html
+Kolom kata_sandi boleh berisi hash bcrypt, SHA-256, MD5, atau teks biasa.
+Data contoh memakai SHA-256 dari "password123". Akun baru dan penggantian password memakai bcrypt.
+
+ISI APLIKASI
+- Siswa  : Dashboard, Cari Tempat PKL (detail tempat punya tombol "Ajukan Tempat PKL Ini"), Pengajuan, Status Pengajuan, Monitoring, Hasil Penilaian
+- Guru   : Dashboard, Manajemen Akun, Manajemen Tempat PKL, Verifikasi Pengajuan, Monitoring & Penilaian (nilai terbobot 20/20/30/15/15)
+- Alumni : Dashboard, Informasi Tempat PKL (hanya tempat yang sudah dilaksanakan dan sudah dirating),
+           Berbagi Pengalaman, Ulasan & Rating, Hasil Penilaian (nilai terbuka setelah alumni memberi rating/ulasan)
+- Halaman Profil tidak ada di menu kiri; buka lewat klik nama pengguna di kanan atas > Profil Saya.
+- "Tempat yang sudah dilaksanakan" = pengajuan alumni berstatus "selesai".
+
+STRUKTUR FOLDER
+login.html, dashboard-siswa.html, dashboard-guru.html, dashboard-alumni.html  -> tampilan
+api\*.php          -> endpoint bersama dan siswa (login, logout, me, notifikasi, profil, tempat_pkl, ...)
+api\guru\*.php     -> endpoint admin/guru
+api\alumni\*.php   -> endpoint alumni
+config\koneksi.php -> pengaturan database dan fungsi bersama
+database\*.sql     -> database lengkap (struktur + relasi + data)

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Admin/Guru - SIM-PKL SMK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2942;--navy-light:#1e4268;--navy-dark:#091a2c;--bg:#f4f7fb;--muted:rgba(33,37,41,.75);--border:#dee2e6;--sb:260px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;color:#212529;background:var(--bg);min-height:100vh}
+a{text-decoration:none;color:inherit}
+svg{flex:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sb);background:var(--navy);overflow:auto;display:flex;flex-direction:column;gap:16px;z-index:30;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:8px;padding:20px;background:var(--navy-dark);border-bottom:1px solid rgba(255,255,255,.1);color:#fff}
+.brand svg{color:#0dcaf0}
+.brand b{display:block;font-size:14px;line-height:21px;margin-bottom:5px}
+.badge-role{display:inline-block;background:#0dcaf0;color:#212529;font-size:10.4px;line-height:10.4px;font-weight:700;padding:3px 7px 4px;border-radius:6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 24px;border-left:4px solid transparent;color:rgba(255,255,255,.8);font-size:16px;line-height:24px}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.active{background:rgba(255,255,255,.1);border-left-color:#60a5fa;color:#fff}
+.main{margin-left:var(--sb);min-height:100vh;transition:margin .25s}
+body.collapsed .sidebar{transform:translateX(-100%)}
+body.collapsed .main{margin-left:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;background:#fff;filter:drop-shadow(0 2px 5px rgba(15,41,66,.06))}
+.topbar .left,.topbar .right{display:flex;align-items:center;gap:16px}
+.topbar h6{font-size:16px;line-height:19.2px;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font:inherit;background:#f8f9fa;border:1px solid var(--border);border-radius:6px;cursor:pointer;color:inherit}
+.btn.sq{padding:8px 12px 9px}
+.btn.bell{position:relative;border-color:#f8f9fa;padding:7px 12px 8px}
+.bell .count{position:absolute;top:-10px;left:70%;background:#dc3545;color:#fff;font-size:12px;line-height:12px;font-weight:700;padding:4px 8px;border-radius:800px}
+.btn b{font-weight:600}
+.dd{position:relative}
+.panel{display:none;position:absolute;right:0;top:calc(100% + 8px);width:320px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(15,41,66,.15);z-index:40;overflow:hidden}
+.panel.show{display:block}
+.panel .item{padding:10px 14px;border-bottom:1px solid #eef0f3;line-height:19px}
+.panel .item.baru{background:#eef5ff}
+.panel .item small{display:block;color:var(--muted);font-size:12px}
+.panel .kosong{padding:16px;color:var(--muted);text-align:center}
+.panel button.menu{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;background:none;border:0;font:inherit;cursor:pointer;text-align:left}
+.panel button.menu:hover{background:#f4f7fb}
+.panel.sm{width:160px}
+.panel a.menu{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.panel a.menu:hover{background:#f4f7fb}
+.content{padding:24px;display:flex;flex-direction:column;gap:8px}
+.view{display:none;flex-direction:column;gap:8px}
+.view.show{display:flex}
+.welcome{padding:16px;border-radius:6px;color:#fff;background:linear-gradient(90deg,var(--navy),var(--navy-light));filter:drop-shadow(0 2px 2px rgba(0,0,0,.08));display:flex;flex-direction:column;gap:4px}
+.welcome h5{font-size:20px;line-height:24px;font-weight:700}
+.welcome p{opacity:.75;line-height:21px}
+.row{display:flex;flex-wrap:wrap;margin:0 -8px}
+.col{flex:1 1 220px;padding:16px 8px 0}
+.stat{background:#fff;border-left:4px solid var(--c);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;filter:drop-shadow(0 4px 6px rgba(15,41,66,.05))}
+.stat .lbl{color:var(--muted);line-height:21px}
+.stat .val{font-size:24px;line-height:28.8px;font-weight:700}
+.stat .val.sm{font-size:16px;line-height:19.2px;color:#198754}
+.icon-box{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(15,41,66,.08);color:#6c757d}
+.card{background:#fff;border-radius:12px;padding:24px;filter:drop-shadow(0 4px 6px rgba(15,41,66,.05))}
+.card.narrow{max-width:690px}
+.card h6{display:flex;align-items:center;gap:8px;font-size:14px;line-height:21px;font-weight:700;padding-bottom:12px}
+.card h6.big{font-size:16px;line-height:19.2px;padding-bottom:16px}
+.card h6 svg{color:#f59e0b}
+.tip{background:#f8f9fa;border-left:4px solid #0d6efd;border-radius:6px;padding:16px;margin-bottom:8px}
+.tip .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tip strong{color:#0d6efd;font-size:16px;line-height:24px;font-weight:700}
+.tip .badge{background:#6c757d;color:#fff;font-size:12px;line-height:12px;font-weight:700;padding:4px 8px 8px;border-radius:6px;white-space:nowrap}
+.tip small{color:var(--muted);line-height:21px;display:block}
+.tip p{margin-top:8px;line-height:21px}
+.tip p.t{color:#198754;margin-top:4px}
+label{display:block;font-weight:600;font-size:12.5px;line-height:19px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:#fff;color:#212529;height:34px}
+input[readonly]{background:#f8f9fa}
+textarea{height:auto;min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#86b7fe;box-shadow:0 0 0 .2rem rgba(13,110,253,.2)}
+.btn-navy{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;font:inherit;font-size:14px;line-height:21px;border:0;border-radius:6px;background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
+.btn-navy:hover{filter:brightness(1.2)}
+.btn-navy:disabled{opacity:.5;cursor:not-allowed}
+.btn-navy.xs{font-size:12px;padding:4px 8px;line-height:18px;border-radius:4px}
+.form-grid{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter input{flex:1 1 220px}
+.filter select{flex:0 0 220px;width:220px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pcard{border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px;background:#fff}
+.pcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#cfe2ff;color:#0f2942;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;line-height:16px}
+.rate{display:flex;align-items:center;gap:3px;color:#f59e0b;font-weight:700;font-size:12px}
+.pcard h4{font-size:15px;line-height:22px;font-weight:700;margin-top:4px}
+.pcard .loc{display:flex;align-items:center;gap:4px;color:#6c757d;font-size:12.5px}
+.pcard .desc{font-size:12.5px;line-height:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.pcard .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.kuota{color:#198754;font-weight:700;font-size:12.5px}
+.kuota.habis{color:#dc3545}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:400;padding:8px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #dee2e6;vertical-align:top;line-height:20px}
+td.mut{color:var(--muted)}
+.badge2{display:inline-block;font-size:10.5px;line-height:11px;font-weight:700;padding:3px 7px 4px;border-radius:6px;color:#fff;white-space:nowrap}
+.b-ok{background:#198754}.b-wait{background:#ffc107;color:#212529}.b-no{background:#dc3545}.b-done{background:#0d6efd}.b-gray{background:#6c757d}
+.btn-del{display:inline-flex;align-items:center;padding:3px 7px;border:1px solid #dc3545;border-radius:4px;background:#fff;color:#dc3545;cursor:pointer}
+.btn-del:hover{background:#dc3545;color:#fff}
+.alert{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:6px;background:#d1e7dd;color:#0a3622;border:1px solid #badbcc}
+.alert.err{background:#f8d7da;color:#58151c;border-color:#f1aeb5}
+.alert .x{margin-left:auto;background:none;border:0;cursor:pointer;color:inherit;display:flex}
+.hint{color:var(--muted);line-height:21px}
+.tbl2 td:first-child{width:38%;font-weight:700;background:#f8f9fa}
+.tbl2 td{border:1px solid #dee2e6;padding:8px 10px}
+.nilai{font-size:18px;font-weight:700;color:#0d6efd}
+.prof{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.prof .av{width:60px;height:60px;border-radius:10px;background:#e9ecef;display:flex;align-items:center;justify-content:center;color:#0f2942}
+.prof h5{font-size:20px;line-height:24px}
+.prof .badge2{background:#0d6efd;font-size:10.4px;margin-top:2px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto}
+.modal.show{display:flex}
+.mbox{width:100%;max-width:560px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;padding:14px 16px}
+.mhead h5{font-size:18px;font-weight:600;line-height:27px}
+.mhead button{background:none;border:0;color:#fff;cursor:pointer;display:flex}
+.mbody{padding:12px;line-height:21px}
+.mbody p{margin-bottom:2px}
+.mbody h6{font-size:14px;margin:18px 0 6px}
+.mbody small{color:var(--muted)}
+.ulasan{background:#f8f9fa;border-radius:6px;padding:8px 10px;margin-bottom:6px}
+.kosong2{text-align:center;color:var(--muted);padding:20px}
+.overlay{display:none}
+@media (max-width:991px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  body.open .sidebar{transform:none}
+  body.open .overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:25}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:576px){
+  .topbar{padding:12px 16px}.topbar .left,.topbar .right{gap:10px}
+  #nav-username{display:none}
+  .content{padding:16px}
+  .tip .top{flex-direction:column}
+  .cards,.grid2{grid-template-columns:1fr}
+  .filter select{flex:1 1 100%;width:100%}
+  .card{padding:16px}
+}
+
+table.plain th{background:var(--navy)}
+.inline-form{display:grid;grid-template-columns:1.3fr 1.3fr 1.2fr 1fr auto;gap:8px;align-items:center}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tag{display:inline-block;border:1px solid #dee2e6;background:#f8f9fa;border-radius:4px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:4px;cursor:pointer}
+.ic-edit{background:#ffc107;color:#212529}.ic-del{background:#dc3545;color:#fff}
+.btn-ok,.btn-no{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;font:inherit;font-size:12px;line-height:20px;border:0;border-radius:4px;color:#fff;cursor:pointer}
+.btn-ok{background:#198754}.btn-no{background:#dc3545}
+.btn-ok:disabled,.btn-no:disabled{opacity:.4;cursor:not-allowed}
+.btn-out{padding:2px 8px;font:inherit;font-size:12px;border:1px solid #ffc107;background:#fff;color:#b58100;border-radius:4px;cursor:pointer}
+.btn-out:hover{background:#ffc107;color:#212529}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.total{padding:8px 12px;background:#f8f9fa;border-radius:6px;border-left:4px solid #0d6efd}
+.total b{color:#0d6efd;font-size:16px}
+.panel a.menu{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.panel a.menu:hover{background:#f4f7fb}
+.panel .ph{display:flex;justify-content:space-between;padding:8px 14px;background:var(--navy);color:#fff;font-size:12.5px}
+.panel .ph a{color:rgba(255,255,255,.7);font-size:11px}
+.panel .nt{display:flex;gap:10px}
+.panel .ni{color:#0d6efd;margin-top:2px}
+.panel .nh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.panel .nb{background:#0d6efd;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px}
+.modal .mbody{padding:16px}
+@media (max-width:991px){.inline-form{grid-template-columns:1fr 1fr}.inline-form .btn-navy{grid-column:1/-1}}
+@media (max-width:576px){.inline-form,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" aria-hidden="true" fill="currentColor" class="bi bi-building-check" viewBox="0 0 16 16">  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.514"/>  <path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6.5a.5.5 0 0 1-1 0V1H3v14h3v-2.5a.5.5 0 0 1 .5-.5H8v4H3a1 1 0 0 1-1-1z"/>  <path d="M4.5 2a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-6 3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-6 3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm3 0a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/></svg><div><b>SIM-PKL SMK</b><span class="badge-role" style="font-size:9.5px">ADMIN/GURU PEMBIMBING</span></div></div>
+  <nav class="nav" id="nav">
+    <a href="#dashboard" data-v="dashboard"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-speedometer2" viewBox="0 0 16 16">  <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4M3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.39.39 0 0 0-.029-.518z"/>  <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A8 8 0 0 1 0 10m8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3"/></svg> Dashboard Admin/Guru</a>
+    <a href="#akun" data-v="akun"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">  <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg> Manajemen Akun &amp; NISN</a>
+    <a href="#tempat" data-v="tempat"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-buildings" viewBox="0 0 16 16">  <path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z"/>  <path d="M2 11h1v1H2zm2 0h1v1H4zm-2 2h1v1H2zm2 0h1v1H4zm4-4h1v1H8zm2 0h1v1h-1zm-2 2h1v1H8zm2 0h1v1h-1zm2-2h1v1h-1zm0 2h1v1h-1zM8 7h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM8 5h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zm0-2h1v1h-1z"/></svg> Manajemen Tempat PKL</a>
+    <a href="#pengajuan" data-v="pengajuan"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-inbox" viewBox="0 0 16 16">  <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm9.954 5H10.45a2.5 2.5 0 0 1-4.9 0H1.066l.32 2.562a.5.5 0 0 0 .497.438h12.234a.5.5 0 0 0 .496-.438zM3.809 3.563A1.5 1.5 0 0 1 4.981 3h6.038a1.5 1.5 0 0 1 1.172.563l3.7 4.625a.5.5 0 0 1 .105.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374z"/></svg> Data Pengajuan PKL</a>
+    <a href="#monitoring" data-v="monitoring"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg> Monitoring &amp; Penilaian</a>
+  </nav>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<div class="main">
+  <header class="topbar">
+    <div class="left">
+      <button class="btn sq" id="toggle-sidebar" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">  <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg></button>
+      <h6 id="page-title">Dashboard Admin Sistem</h6>
+    </div>
+    <div class="right">
+      <div class="dd">
+        <button class="btn bell" id="bell" aria-label="Notifikasi"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-bell" viewBox="0 0 16 16">  <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg><span class="count" id="notif-count" hidden>0</span></button>
+        <div class="panel" id="panel-notif" style="width:340px"></div>
+      </div>
+      <div class="dd">
+        <button class="btn" id="user-btn"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>  <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/></svg><b id="nav-username">…</b></button>
+        <div class="panel sm" id="panel-user" style="width:170px">
+          <a class="menu" href="#profil" style="color:#0d6efd"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" aria-hidden="true" fill="currentColor" class="bi bi-person" viewBox="0 0 16 16">  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg> Profil Saya</a>
+          <button class="menu" id="logout" style="color:#dc3545"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section class="view" id="v-dashboard">
+      <div class="row">
+        <div class="col"><div class="stat" style="--c:#0f2942"><div><div class="lbl">Total Akun</div><div class="val" id="s-akun">-</div></div><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" aria-hidden="true" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">  <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg></div></div></div>
+        <div class="col"><div class="stat" style="--c:#0f2942"><div><div class="lbl">Tempat PKL</div><div class="val" id="s-tempat">-</div></div><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" aria-hidden="true" fill="currentColor" class="bi bi-buildings" viewBox="0 0 16 16">  <path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022M6 8.694 1 10.36V15h5zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5z"/>  <path d="M2 11h1v1H2zm2 0h1v1H4zm-2 2h1v1H2zm2 0h1v1H4zm4-4h1v1H8zm2 0h1v1h-1zm-2 2h1v1H8zm2 0h1v1h-1zm2-2h1v1h-1zm0 2h1v1h-1zM8 7h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM8 5h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zm0-2h1v1h-1z"/></svg></div></div></div>
+        <div class="col"><div class="stat" style="--c:#f59e0b"><div><div class="lbl">Pengajuan Menunggu</div><div class="val" id="s-menunggu">-</div></div><div class="icon-box" style="color:#f59e0b"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" aria-hidden="true" fill="currentColor" class="bi bi-hourglass-split" viewBox="0 0 16 16">  <path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 3V2h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1zm2-13v1c0 .537.12 1.045.337 1.5h6.326c.216-.455.337-.963.337-1.5V2zm3 6.35c0 .701-.478 1.236-1.011 1.492A3.5 3.5 0 0 0 4.5 13s.866-1.299 3-1.48zm1 0v3.17c2.134.181 3 1.48 3 1.48a3.5 3.5 0 0 0-1.989-3.158C8.978 9.586 8.5 9.052 8.5 8.351z"/></svg></div></div></div>
+        <div class="col"><div class="stat" style="--c:#16a34a"><div><div class="lbl">Laporan Monitoring</div><div class="val" id="s-monitor">-</div></div><div class="icon-box" style="color:#16a34a"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" aria-hidden="true" fill="currentColor" class="bi bi-clipboard-check" viewBox="0 0 16 16">  <path fill-rule="evenodd" d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>  <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>  <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></svg></div></div></div>
+      </div>
+      <section class="card" style="margin-top:8px">
+        <h6 class="big">Ringkasan Pengajuan Siswa Terbaru</h6>
+        <div class="twrap"><table class="plain"><thead><tr><th>Siswa</th><th>Tempat PKL</th><th>Tanggal Ajukan</th><th>Status</th></tr></thead><tbody id="dash-body"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- AKUN -->
+    <section class="view" id="v-akun">
+      <section class="card">
+        <h6>Tambah Akun Pengguna Baru</h6>
+        <div class="inline-form">
+          <input type="text" id="a-nama" placeholder="Nama Lengkap" maxlength="100">
+          <input type="email" id="a-email" placeholder="Email (unik)" maxlength="100">
+          <input type="password" id="a-pw" placeholder="Password (min. 6 karakter)" autocomplete="new-password">
+          <select id="a-peran"><option value="siswa">Siswa</option><option value="alumni">Alumni</option><option value="guru_admin">Admin/Guru Pembimbing</option></select>
+          <button class="btn-navy" id="a-simpan">Simpan Akun</button>
+        </div>
+      </section>
+      <section class="card">
+        <h6>Daftar Akun Pengguna Terdaftar</h6>
+        <div class="twrap"><table><thead><tr><th>Email</th><th>Nama</th><th>Role</th><th>Aksi</th></tr></thead><tbody id="akun-body"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- TEMPAT -->
+    <section class="view" id="v-tempat">
+      <section class="card">
+        <div class="head-row"><h6 style="padding:0">Daftar Mitra Industri / Tempat PKL</h6><button class="btn-navy xs" id="t-tambah"></button></div>
+        <div class="twrap" style="margin-top:12px"><table><thead><tr><th>No</th><th>Nama Perusahaan</th><th>Lokasi</th><th>Bidang Kegiatan</th><th>Kuota</th><th>Aksi</th></tr></thead><tbody id="tempat-body"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- PENGAJUAN -->
+    <section class="view" id="v-pengajuan">
+      <section class="card">
+        <div class="twrap"><table><thead><tr><th>Nama Siswa</th><th>Tempat Tujuan</th><th>Tanggal Ajukan</th><th>Status</th><th>Keputusan</th></tr></thead><tbody id="peng-body"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- MONITORING & PENILAIAN -->
+    <section class="view" id="v-monitoring">
+      <section class="card">
+        <h6>Laporan Monitoring Kegiatan Siswa</h6>
+        <div class="twrap"><table><thead><tr><th>Siswa</th><th>Tanggal</th><th>Kegiatan</th><th>Perkembangan</th><th>Progres</th></tr></thead><tbody id="mon-body"></tbody></table></div>
+      </section>
+      <section class="card narrow" style="max-width:640px">
+        <h6>Input Penilaian Akhir PKL (Perhitungan Otomatis Terbobot)</h6>
+        <div class="form-grid">
+          <div><label for="n-siswa">Nama Siswa Bimbingan</label><select id="n-siswa"></select><div class="hint" id="n-info" style="font-size:12.5px;margin-top:4px"></div></div>
+          <div class="grid3">
+            <div><label for="n-kedisiplinan">Kedisiplinan (20%)</label><input type="number" min="0" max="100" step="any" id="n-kedisiplinan"></div>
+            <div><label for="n-tanggung_jawab">Tanggung Jawab (20%)</label><input type="number" min="0" max="100" step="any" id="n-tanggung_jawab"></div>
+            <div><label for="n-keterampilan">Keterampilan (30%)</label><input type="number" min="0" max="100" step="any" id="n-keterampilan"></div>
+          </div>
+          <div class="grid2">
+            <div><label for="n-kerja_sama">Kerja Sama (15%)</label><input type="number" min="0" max="100" step="any" id="n-kerja_sama"></div>
+            <div><label for="n-sikap">Sikap &amp; Etika (15%)</label><input type="number" min="0" max="100" step="any" id="n-sikap"></div>
+          </div>
+          <div><label for="n-catatan">Catatan Evaluasi</label><textarea id="n-catatan" rows="3"></textarea></div>
+          <div class="total">Nilai akhir (terbobot): <b id="n-total">-</b></div>
+          <div><button class="btn-navy" id="n-simpan"></button></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- PROFIL -->
+    <section class="view" id="v-profil">
+      <section class="card narrow" style="max-width:560px">
+        <div class="prof"><div class="av"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden="true" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">  <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div><div><h5 id="pr-nama2"></h5><span class="badge2" style="background:#0d6efd">Admin/Guru Pembimbing</span></div></div>
+        <div class="form-grid">
+          <div><label>Nama Lengkap</label><input id="pr-nama" readonly></div>
+          <div><label>Email</label><input id="pr-email" readonly></div>
+          <div><label for="pr-pw">Ganti Password Baru (Opsional)</label><input type="password" id="pr-pw" placeholder="Isi jika ingin mengganti password" autocomplete="new-password"></div>
+          <div><button class="btn-navy" id="pr-simpan">Simpan Perubahan Password</button></div>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- Modal tambah/edit tempat PKL -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><h5 id="md-judul">Tambah Tempat PKL</h5><button id="md-x" aria-label="Tutup"></button></div>
+    <div class="mbody">
+      <div class="form-grid">
+        <input type="hidden" id="t-id">
+        <div><label for="t-nama">Nama Perusahaan</label><input id="t-nama" maxlength="150"></div>
+        <div><label for="t-lokasi">Lokasi</label><input id="t-lokasi" maxlength="200"></div>
+        <div class="grid2">
+          <div><label for="t-bidang">Bidang Kegiatan</label><input id="t-bidang" maxlength="100"></div>
+          <div><label for="t-kuota">Kuota (siswa)</label><input type="number" id="t-kuota" min="0" max="1000" value="1"></div>
+        </div>
+        <div><label for="t-syarat">Persyaratan</label><textarea id="t-syarat" rows="3"></textarea></div>
+        <div id="md-err"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="md-batal">Batal</button><button class="btn-navy" id="t-simpan">Simpan</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const I = {"pencil-fill": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-pencil-fill\" viewBox=\"0 0 16 16\">  <path d=\"M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z\"/></svg>", "trash-fill": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-trash-fill\" viewBox=\"0 0 16 16\">  <path d=\"M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0\"/></svg>", "check-lg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-check-lg\" viewBox=\"0 0 16 16\">  <path d=\"M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z\"/></svg>", "x-lg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-x-lg\" viewBox=\"0 0 16 16\">  <path d=\"M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z\"/></svg>", "plus-circle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-plus-circle\" viewBox=\"0 0 16 16\">  <path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/>  <path d=\"M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4\"/></svg>", "save": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-save\" viewBox=\"0 0 16 16\">  <path d=\"M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1z\"/></svg>", "info-circle-fill": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-info-circle-fill\" viewBox=\"0 0 16 16\">  <path d=\"M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2\"/></svg>", "box-arrow-right": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"currentColor\" class=\"bi bi-box-arrow-right\" viewBox=\"0 0 16 16\">  <path fill-rule=\"evenodd\" d=\"M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z\"/>  <path fill-rule=\"evenodd\" d=\"M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z\"/></svg>"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TITLES = {dashboard:'Dashboard Admin Sistem',akun:'Manajemen Akun & Data NISN / NIP',tempat:'Manajemen Data Tempat PKL',pengajuan:'Verifikasi Pengajuan Tempat PKL',monitoring:'Monitoring & Penilaian PKL Siswa',profil:'Profil Pengguna'};
+const PERAN = {guru_admin:['Admin/Guru Pembimbing','#0d6efd'], siswa:['Siswa','#0d6efd'], alumni:['Alumni','#0d6efd']};
+let saya = null, dataSiswa = [], dataTempat = [];
+
+async function api(path, body) {
+  const opt = { credentials: 'same-origin' };
+  if (body !== undefined) { opt.method = 'POST'; opt.headers = {'Content-Type':'application/json'}; opt.body = JSON.stringify(body); }
+  let r, d;
+  try { r = await fetch('api/' + path, opt); d = await r.json(); }
+  catch (e) { throw new Error('Tidak dapat menghubungi server. Pastikan Apache dan MySQL di XAMPP menyala dan halaman dibuka lewat http://localhost/.'); }
+  if (r.status === 401 || r.status === 403) { location.href = 'login.html'; throw new Error('Sesi berakhir'); }
+  if (!r.ok) throw new Error(d.error || 'Terjadi kesalahan.');
+  return d;
+}
+const badge = s => ({diterima:'b-ok',menunggu:'b-wait',ditolak:'b-no',selesai:'b-done'}[s] || 'b-gray');
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const fmt = n => Number(n).toLocaleString('id-ID', {maximumFractionDigits:2});
+const gagal = e => { if (e.message !== 'Sesi berakhir') alert(e.message); };
+
+const loaders = {dashboard:loadDashboard, akun:loadAkun, tempat:loadTempat, pengajuan:loadPengajuan, monitoring:loadMonitoring, profil:loadProfil};
+function show() {
+  const v = (location.hash || '#dashboard').slice(1);
+  const name = loaders[v] ? v : 'dashboard';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('show', e.id === 'v-' + name));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === name));
+  $('#page-title').textContent = TITLES[name];
+  document.body.classList.remove('open'); tutupPanel();
+  loaders[name]().catch(gagal);
+}
+addEventListener('hashchange', show);
+
+/* ---------- Dashboard ---------- */
+async function loadDashboard() {
+  const d = await api('guru/dashboard.php');
+  $('#s-akun').textContent = d.stat.akun; $('#s-tempat').textContent = d.stat.tempat;
+  $('#s-menunggu').textContent = d.stat.menunggu; $('#s-monitor').textContent = d.stat.monitoring;
+  $('#dash-body').innerHTML = d.terbaru.length ? d.terbaru.map(p => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nama_perusahaan)}</td><td>${esc(p.tanggal_ajukan)}</td><td><span class="badge2 ${badge(p.status)}">${esc(cap(p.status))}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="kosong2">Belum ada pengajuan.</td></tr>';
+}
+
+/* ---------- Akun ---------- */
+async function loadAkun() {
+  const d = await api('guru/akun.php'); saya = d.saya;
+  $('#akun-body').innerHTML = d.akun.map(a => `<tr><td><b>${esc(a.email)}</b></td><td>${esc(a.nama)}</td>
+    <td><span class="badge2" style="background:${PERAN[a.peran][1]}">${PERAN[a.peran][0]}</span></td>
+    <td>${a.id_pengguna === saya ? '<span class="mut">Akun Anda</span>' : `<button class="btn-out" data-hapus="${a.id_pengguna}">Hapus</button>`}</td></tr>`).join('');
+}
+$('#a-simpan').addEventListener('click', async () => {
+  try {
+    await api('guru/akun.php', {nama:$('#a-nama').value, email:$('#a-email').value, password:$('#a-pw').value, peran:$('#a-peran').value});
+    ['#a-nama','#a-email','#a-pw'].forEach(s => $(s).value = ''); loadAkun();
+  } catch (e) { gagal(e); }
+});
+$('#akun-body').addEventListener('click', async e => {
+  const b = e.target.closest('[data-hapus]'); if (!b || !confirm('Hapus akun ini?')) return;
+  try { await api('guru/akun.php', {aksi:'hapus', id:Number(b.dataset.hapus)}); loadAkun(); } catch (er) { gagal(er); }
+});
+
+/* ---------- Tempat PKL ---------- */
+async function loadTempat() {
+  dataTempat = (await api('guru/tempat.php')).tempat;
+  $('#tempat-body').innerHTML = dataTempat.length ? dataTempat.map((t, i) => `<tr><td>${i + 1}</td><td><b>${esc(t.nama_perusahaan)}</b></td><td>${esc(t.lokasi)}</td>
+    <td><span class="tag">${esc(t.bidang_kegiatan)}</span></td><td>${t.kuota} Siswa</td>
+    <td style="white-space:nowrap"><button class="ic ic-edit" data-edit="${t.id_tempat}" aria-label="Ubah">${I['pencil-fill']}</button> <button class="ic ic-del" data-del="${t.id_tempat}" aria-label="Hapus">${I['trash-fill']}</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="kosong2">Belum ada tempat PKL.</td></tr>';
+}
+function bukaModal(t) {
+  $('#md-judul').textContent = t ? 'Edit Tempat PKL' : 'Tambah Tempat PKL';
+  $('#t-id').value = t ? t.id_tempat : ''; $('#t-nama').value = t ? t.nama_perusahaan : ''; $('#t-lokasi').value = t ? t.lokasi : '';
+  $('#t-bidang').value = t ? t.bidang_kegiatan : ''; $('#t-kuota').value = t ? t.kuota : 1; $('#t-syarat').value = t ? (t.persyaratan || '') : '';
+  $('#md-err').innerHTML = ''; $('#modal').classList.add('show'); $('#t-nama').focus();
+}
+const tutupModal = () => $('#modal').classList.remove('show');
+$('#t-tambah').addEventListener('click', () => bukaModal(null));
+$('#md-x').addEventListener('click', tutupModal); $('#md-batal').addEventListener('click', tutupModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') tutupModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') tutupModal(); });
+$('#t-simpan').addEventListener('click', async () => {
+  try {
+    await api('guru/tempat.php', {id:Number($('#t-id').value) || 0, nama_perusahaan:$('#t-nama').value, lokasi:$('#t-lokasi').value,
+      bidang_kegiatan:$('#t-bidang').value, kuota:$('#t-kuota').value, persyaratan:$('#t-syarat').value});
+    tutupModal(); loadTempat();
+  } catch (e) { $('#md-err').innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+});
+$('#tempat-body').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (ed) bukaModal(dataTempat.find(t => t.id_tempat == ed.dataset.edit));
+  if (del && confirm('Hapus tempat PKL ini?')) { try { await api('guru/tempat.php', {aksi:'hapus', id:Number(del.dataset.del)}); loadTempat(); } catch (er) { gagal(er); } }
+});
+
+/* ---------- Pengajuan ---------- */
+async function loadPengajuan() {
+  const d = await api('guru/pengajuan.php');
+  $('#peng-body').innerHTML = d.pengajuan.length ? d.pengajuan.map(p => `<tr><td><b>${esc(p.siswa)}</b></td><td>${esc(p.nama_perusahaan)}</td><td>${esc(p.tanggal_ajukan)}</td>
+    <td><span class="badge2 ${badge(p.status)}">${esc(cap(p.status))}</span></td>
+    <td style="white-space:nowrap">${p.status === 'selesai' ? '<span class="mut">-</span>' : `
+      <button class="btn-ok" data-id="${p.id_pengajuan}" data-s="diterima" ${p.status === 'diterima' ? 'disabled' : ''}>${I['check-lg']} Terima</button>
+      <button class="btn-no" data-id="${p.id_pengajuan}" data-s="ditolak" ${p.status === 'ditolak' ? 'disabled' : ''}>${I['x-lg']} Tolak</button>`}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="kosong2">Belum ada pengajuan.</td></tr>';
+}
+$('#peng-body').addEventListener('click', async e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  try { await api('guru/pengajuan.php', {id:Number(b.dataset.id), status:b.dataset.s}); loadPengajuan(); refreshNotif(); } catch (er) { gagal(er); }
+});
+
+/* ---------- Monitoring & penilaian ---------- */
+const KOMP = ['kedisiplinan','tanggung_jawab','keterampilan','kerja_sama','sikap'], BOBOT = [.2,.2,.3,.15,.15];
+function hitung() {
+  const v = KOMP.map(k => parseFloat($('#n-' + k).value));
+  $('#n-total').textContent = v.some(x => isNaN(x)) ? '-' : fmt(v.reduce((a, x, i) => a + x * BOBOT[i], 0));
+}
+KOMP.forEach(k => $('#n-' + k).addEventListener('input', hitung));
+async function loadMonitoring() {
+  const d = await api('guru/monitoring.php'); dataSiswa = d.siswa;
+  $('#mon-body').innerHTML = d.laporan.length ? d.laporan.map(m => `<tr><td><b>${esc(m.siswa)}</b></td><td style="white-space:nowrap">${esc(m.tanggal_monitoring)}</td><td>${esc(m.aktivitas)}</td><td class="mut">${esc(m.deskripsi_kegiatan || '-')}</td><td><span class="badge2 b-ok">${esc(m.progres)}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" class="kosong2">Belum ada laporan monitoring.</td></tr>';
+  const cur = $('#n-siswa').value;
+  $('#n-siswa').innerHTML = d.siswa.length ? d.siswa.map(s => `<option value="${s.id_pengajuan}">${esc(s.siswa)} - ${esc(s.nama_perusahaan)}</option>`).join('') : '<option value="">Belum ada siswa dengan pengajuan diterima</option>';
+  if (cur) $('#n-siswa').value = cur;
+  infoNilai();
+}
+function infoNilai() {
+  const s = dataSiswa.find(x => x.id_pengajuan == $('#n-siswa').value);
+  $('#n-info').textContent = s && s.nilai != null ? `Nilai tersimpan saat ini: ${fmt(s.nilai)}${s.catatan ? ' - ' + s.catatan : ''}. Menyimpan lagi akan menggantinya.` : '';
+  if (s && s.catatan && !$('#n-catatan').value) $('#n-catatan').value = s.catatan;
+}
+$('#n-siswa').addEventListener('change', () => { $('#n-catatan').value = ''; infoNilai(); });
+$('#n-simpan').addEventListener('click', async () => {
+  const body = {id_pengajuan:Number($('#n-siswa').value), catatan:$('#n-catatan').value};
+  KOMP.forEach(k => body[k] = $('#n-' + k).value);
+  try { const d = await api('guru/monitoring.php', body); alert('Penilaian disimpan. Nilai akhir: ' + fmt(d.nilai)); loadMonitoring(); } catch (e) { gagal(e); }
+});
+
+/* ---------- Profil ---------- */
+async function loadProfil() {
+  const d = await api('profil.php');
+  $('#pr-nama').value = $('#pr-nama2').textContent = d.user.nama; $('#pr-email').value = d.user.email;
+}
+$('#pr-simpan').addEventListener('click', async () => {
+  const pw = $('#pr-pw').value; if (!pw) return alert('Isi password baru terlebih dahulu.');
+  try { const d = await api('profil.php', {password_baru: pw}); $('#pr-pw').value = ''; alert(d.message); } catch (e) { gagal(e); }
+});
+
+/* ---------- Notifikasi, menu, sidebar ---------- */
+function setNotif(n) { const c = $('#notif-count'); c.textContent = n; c.hidden = !n; }
+async function refreshNotif() { try { setNotif((await api('me.php')).notif_belum); } catch (e) {} }
+const tutupPanel = () => document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+async function muatNotif() {
+  const p = $('#panel-notif'), d = await api('notifikasi.php');
+  p.innerHTML = `<div class="ph"><b>Notifikasi</b><a href="#" id="tandai">Tandai dibaca</a></div>` + (d.notifikasi.length ? d.notifikasi.map(n => `
+    <div class="item nt ${n.status_baca === 'belum' ? 'baru' : ''}"><span class="ni">${I['info-circle-fill']}</span><div><div class="nh"><b>${esc(n.judul)}</b>${n.status_baca === 'belum' ? '<span class="nb">Baru</span>' : ''}</div>${esc(n.pesan)}<small>${esc(n.tanggal_notifikasi)}</small></div></div>`).join('') : '<div class="kosong">Belum ada notifikasi.</div>');
+  p.classList.add('show');
+}
+$('#bell').addEventListener('click', async e => {
+  e.stopPropagation(); const buka = !$('#panel-notif').classList.contains('show'); tutupPanel();
+  if (buka) await muatNotif().catch(gagal);
+});
+$('#panel-notif').addEventListener('click', async e => {
+  e.stopPropagation();
+  if (e.target.id === 'tandai') { e.preventDefault(); await api('notifikasi.php', {}); setNotif(0); muatNotif(); }
+});
+$('#user-btn').addEventListener('click', e => { e.stopPropagation(); const p = $('#panel-user'), b = !p.classList.contains('show'); tutupPanel(); p.classList.toggle('show', b); });
+document.addEventListener('click', e => { if (!e.target.closest('.panel')) tutupPanel(); });
+$('#logout').innerHTML = I['box-arrow-right'] + ' Logout';
+$('#logout').addEventListener('click', async () => { await api('logout.php', {}); location.href = 'login.html'; });
+$('#t-tambah').innerHTML = I['plus-circle'] + ' Tambah Tempat PKL';
+$('#n-simpan').innerHTML = I.save + ' Simpan Penilaian';
+$('#md-x').innerHTML = I['x-lg'];
+
+const mobile = () => matchMedia('(max-width:991px)').matches;
+$('#toggle-sidebar').onclick = () => mobile() ? document.body.classList.toggle('open') : document.body.classList.toggle('collapsed');
+$('#overlay').onclick = () => document.body.classList.remove('open');
+
+(async () => {
+  const d = await api('me.php');
+  if (d.user.peran !== 'guru_admin') { location.href = 'login.html'; return; }
+  $('#nav-username').textContent = d.user.nama; setNotif(d.notif_belum); show();
+})().catch(() => {});
+
+</script>
+</body>
+</html>

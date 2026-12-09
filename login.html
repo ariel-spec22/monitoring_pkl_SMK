@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login - Sistem Informasi PKL SMK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page-bg:#e6e8ed; --card-bg:#fafbfd; --head-bg:#6c757d; --head-title:#303846; --head-sub:#343a40; --head-icon:#303846;
+  --body-bg:#e6e8ed; --label:#1c222d; --addon-bg:#f8f9fa; --border:#dee2e6; --icon:#757d8a;
+  --link:#3f5e89; --btn-bg:#585f6b; --muted:rgba(33,37,41,.75);
+  --reg-text:#3f5e89; --reg-bg:#fff; --alu-text:#585f6b; --alu-bg:#fafbfd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;color:#212529;background:var(--page-bg);min-height:100vh}
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:440px;background:var(--card-bg);border-radius:16px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.login-header{background:var(--head-bg);padding:30px 25px 31.5px;text-align:center}
+.login-header .logo{display:block;height:60px;padding-top:11px;color:var(--head-icon)}
+.login-header h1{margin-top:5.5px;padding-top:2.5px;font-size:20px;line-height:24px;font-weight:700;color:var(--head-title)}
+.login-header p{margin-top:5.5px;font-size:14px;line-height:21px;color:var(--head-sub)}
+.login-body{background:var(--body-bg);padding:24px;display:flex;flex-direction:column;gap:16px}
+form{display:flex;flex-direction:column;gap:8px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field+.field{padding-top:10px}
+.field:first-child{padding-top:2px}
+label{font-weight:600;font-size:14px;line-height:21px;color:var(--label)}
+.input-group{display:flex;height:38px}
+.addon{display:flex;align-items:center;padding:6px 12px;background:var(--addon-bg);border:1px solid var(--border);border-right:0;border-radius:6px 0 0 6px;color:var(--icon)}
+.input-group input{flex:1;min-width:0;height:38px;padding:7px 12px;font:inherit;font-size:16px;color:#0f2942;background:#fff;border:1px solid var(--border);outline:0}
+.input-group input:last-child{border-radius:0 6px 6px 0}
+.input-group input:focus{border-color:#86b7fe;box-shadow:0 0 0 .2rem rgba(13,110,253,.2);position:relative;z-index:1}
+.toggle{display:flex;align-items:center;justify-content:center;width:41px;background:#fff;border:1px solid #6c757d;border-radius:0 6px 6px 0;color:#6c757d;cursor:pointer;margin-left:-1px}
+.forgot{display:flex;justify-content:flex-end;padding-bottom:8px}
+.forgot a{color:var(--link);text-decoration:none;line-height:21px}
+.forgot a:hover{text-decoration:underline}
+.btn-login{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:8px 12px;border:0;border-radius:6px;background:var(--btn-bg);color:#fff;font:inherit;font-size:16px;line-height:24px;font-weight:600;cursor:pointer}
+.btn-login:hover{filter:brightness(1.12)}
+hr{border:0;border-top:1px solid #1e293b;opacity:.25}
+.verify{display:flex;flex-direction:column;gap:8px}
+.verify p{text-align:center;line-height:21px;color:var(--muted)}
+.verify .btns{display:flex;flex-direction:column;gap:8px}
+.btn-outline{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 12px;border-radius:4px;font:inherit;font-size:14px;line-height:21px;cursor:pointer}
+.btn-reg{border:1px solid #0d6efd;color:var(--reg-text);background:var(--reg-bg)}
+.btn-alu{border:1px solid #198754;color:var(--alu-text);background:var(--alu-bg)}
+.btn-outline:hover{filter:brightness(.96)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* Tampilan mobile (frame 393px) */
+@media (max-width:576px){
+  :root{--page-bg:#fff;--card-bg:#fff;--head-bg:#0f2942;--head-title:#fff;--head-sub:rgba(255,255,255,.5);--head-icon:#fff;
+    --body-bg:#fff;--label:#1e293b;--link:#0d6efd;--btn-bg:#0f2942;--reg-text:#0d6efd;--reg-bg:transparent;--alu-text:#198754;--alu-bg:transparent}
+  .login-page{padding:0;align-items:stretch}
+  .login-card{max-width:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+  .login-header{padding:36px 20px 36.7px}
+  .login-header .logo{padding-top:18px;height:56px}
+  .login-body{flex:1;padding:24px 20px;gap:32px}
+  .login-header p{max-width:300px;margin-inline:auto}
+  .login-body hr{display:none}
+  .btn-outline{padding:4.8px 12px}
+}
+</style>
+</head>
+<body>
+<main class="login-page" id="login-page">
+  <section class="login-card">
+    <header class="login-header">
+      <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" aria-hidden="true" fill="currentColor" class="bi bi-mortarboard-fill" viewBox="0 0 16 16">  <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/>  <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/></svg></span>
+      <h1>SISTEM INFORMASI PKL SMK</h1>
+      <p>Pemilihan &amp; Monitoring Tempat Praktik Kerja Lapangan</p>
+    </header>
+    <div class="login-body">
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-identity">Username / Email / NISN / NIP</label>
+          <div class="input-group">
+            <span class="addon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-person-badge" viewBox="0 0 16 16">  <path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>  <path d="M4.5 0A2.5 2.5 0 0 0 2 2.5V14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2.5A2.5 2.5 0 0 0 11.5 0zM3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v10.795a4.2 4.2 0 0 0-.776-.492C11.392 12.387 10.063 12 8 12s-3.392.387-4.224.803a4.2 4.2 0 0 0-.776.492z"/></svg></span>
+            <input type="text" id="login-identity" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="input-group">
+            <span class="addon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-lock" viewBox="0 0 16 16">  <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2M5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1"/></svg></span>
+            <input type="password" id="login-password" required>
+            <button type="button" class="toggle" id="toggle-pass-btn" aria-label="Tampilkan password"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg></button>
+          </div>
+        </div>
+        <div class="forgot"><a href="#" data-msg="Fitur Lupa Password">Lupa password?</a></div>
+        <button type="submit" class="btn-login"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" fill="currentColor" class="bi bi-box-arrow-in-right" viewBox="0 0 16 16">  <path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/>  <path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg> Masuk ke Sistem</button>
+      </form>
+      <hr>
+      <div class="verify">
+        <p>Belum punya akun? Verifikasi identitas sekolah:</p>
+        <div class="btns">
+          <button type="button" class="btn-outline btn-reg" data-msg="Registrasi Siswa (Verifikasi NISN)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" aria-hidden="true" fill="currentColor" class="bi bi-person-plus" viewBox="0 0 16 16">  <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H1s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C9.516 10.68 8.289 10 6 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>  <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/></svg> Registrasi Siswa (Verifikasi NISN)</button>
+          <button type="button" class="btn-outline btn-alu" data-msg="Aktivasi Akun Alumni (Verifikasi NISN)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" aria-hidden="true" fill="currentColor" class="bi bi-award" viewBox="0 0 16 16">  <path d="M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.25-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702z"/>  <path d="M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1z"/></svg> Aktivasi Akun Alumni (Verifikasi NISN)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const pass = document.getElementById('login-password');
+document.getElementById('toggle-pass-btn').addEventListener('click', e => {
+  const show = pass.type === 'password';
+  pass.type = show ? 'text' : 'password';
+  e.currentTarget.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+});
+const toast = document.getElementById('toast');
+function notify(t){ toast.textContent = t; toast.classList.add('show'); clearTimeout(notify.t); notify.t = setTimeout(() => toast.classList.remove('show'), 2200); }
+document.querySelectorAll('[data-msg]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); notify(el.dataset.msg + ' belum dihubungkan'); }));
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-login'); btn.disabled = true;
+  try {
+    const r = await fetch('api/login.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ identitas: document.getElementById('login-identity').value, password: pass.value }) });
+    const d = await r.json();
+    if (!r.ok) notify(d.error || 'Login gagal.');
+    else if (d.redirect) location.href = d.redirect;
+    else notify('Akun ' + d.user.peran + ' berhasil login, tetapi halamannya belum tersedia.');
+  } catch (err) { notify('Server tidak terjangkau. Buka lewat http://localhost/ dan pastikan Apache menyala.'); }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
